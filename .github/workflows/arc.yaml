@@ -1,21 +1,5 @@
 name: ARC
-
-  on:
-    workflow_dispatch:
-      inputs:
-        scenario:
-          description: Reproduction scenario
-          required: true
-          default: oom
-          type: choice
-          options:
-            - oom
-        memory_mb:
-          description: Memory to allocate per loop, in MB
-          required: true
-          default: "64"
-
-  jobs:
+jobs:
     oom:
       if: inputs.scenario == 'oom'
       name: Runner OOM after job assignment
@@ -36,3 +20,19 @@ name: ARC
             PY
           env:
             MEMORY_MB: ${{ inputs.memory_mb }}
+on:
+  workflow_dispatch:
+    inputs:
+      scenario:
+        description: Reproduction scenario
+        required: true
+        default: oom
+        type: choice
+        options:
+          - oom
+      memory_mb:
+        description: Memory to allocate per loop, in MB
+        required: true
+        default: "64"
+
+  
