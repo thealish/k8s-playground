@@ -1,0 +1,38 @@
+name: ARC
+
+  on:
+    workflow_dispatch:
+      inputs:
+        scenario:
+          description: Reproduction scenario
+          required: true
+          default: oom
+          type: choice
+          options:
+            - oom
+        memory_mb:
+          description: Memory to allocate per loop, in MB
+          required: true
+          default: "64"
+
+  jobs:
+    oom:
+      if: inputs.scenario == 'oom'
+      name: Runner OOM after job assignment
+      runs-on: arc-oom-repro
+      steps:
+        - name: Allocate memory until OOM
+          run: |
+            python3 - <<'PY'
+            import os
+            import time
+
+            chunk_mb = int(os.environ.get("MEMORY_MB", "64"))
+            blocks = []
+            while True:
+                blocks.append(bytearray(chunk_mb * 1024 * 1024))
+                print(f"allocated {len(blocks) * chunk_mb} MiB", flush=True)
+                time.sleep(0.2)
+            PY
+          env:
+            MEMORY_MB: ${{ inputs.memory_mb }}
